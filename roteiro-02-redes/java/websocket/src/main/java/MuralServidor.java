@@ -1,0 +1,54 @@
+/*
+ * Aluno: Gustavo Pessoa Firmino Duarte
+ * Disciplina: Laboratorio de Desenvolvimento de Aplicacoes Moveis e Distribuidas
+ * Roteiro de Laboratorio: Revisao de Redes de Computadores - Parte D (WebSocket)
+ * OFFSET pessoal (2 ultimos digitos da matricula): 47
+ */
+import org.java_websocket.WebSocket;
+import org.java_websocket.handshake.ClientHandshake;
+import org.java_websocket.server.WebSocketServer;
+
+import java.net.InetSocketAddress;
+
+public class MuralServidor extends WebSocketServer {
+    static final int OFFSET = 47;
+
+    public MuralServidor(int porta) {
+        super(new InetSocketAddress(porta));
+    }
+
+    @Override
+    public void onOpen(WebSocket conexao, ClientHandshake handshake) {
+        System.out.println("[WebSocket] Novo aluno conectado: " + conexao.getRemoteSocketAddress());
+        conexao.send("Bem-vindo(a) ao mural de avisos da turma!");
+    }
+
+    @Override
+    public void onMessage(WebSocket conexao, String mensagem) {
+        System.out.println("[WebSocket] Recebido: " + mensagem);
+        String avisoFormatado = "Aviso da turma: " + mensagem;
+        for (WebSocket cliente : getConnections()) {
+            cliente.send(avisoFormatado);
+        }
+    }
+
+    @Override
+    public void onClose(WebSocket conexao, int codigo, String motivo, boolean remoto) {
+        System.out.println("[WebSocket] Aluno desconectado: " + conexao.getRemoteSocketAddress());
+    }
+
+    @Override
+    public void onError(WebSocket conexao, Exception ex) {
+        ex.printStackTrace();
+    }
+
+    @Override
+    public void onStart() {
+        System.out.println("[WebSocket] Servidor do mural iniciado.");
+    }
+
+    public static void main(String[] args) {
+        MuralServidor servidor = new MuralServidor(8887 + OFFSET);
+        servidor.start();
+    }
+}

@@ -1,0 +1,23 @@
+# Aluno: Gustavo Pessoa Firmino Duarte
+# Disciplina: Laboratorio de Desenvolvimento de Aplicacoes Moveis e Distribuidas
+# Roteiro de Laboratorio: Revisao de Redes de Computadores - Parte C (Multicast)
+# OFFSET pessoal (2 ultimos digitos da matricula): 47
+import socket
+import struct
+
+OFFSET = 47
+GRUPO_MULTICAST = "230.0.0.1"
+PORTA = 4446 + OFFSET
+
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+sock.bind(("", PORTA))
+
+grupo = socket.inet_aton(GRUPO_MULTICAST)
+solicitacao_membro = struct.pack("4sL", grupo, socket.INADDR_ANY)
+sock.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, solicitacao_membro)
+
+print(f"[Multicast] Inscrito no grupo {GRUPO_MULTICAST}:{PORTA}. Aguardando avisos...")
+while True:
+    dados, endereco = sock.recvfrom(1024)
+    print(f"[Multicast] Recebido: {dados.decode('utf-8')}")

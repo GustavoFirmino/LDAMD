@@ -1,0 +1,14 @@
+# Java
+*.class
+target/
+bin/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Sistema
+Thumbs.db
+desktop.ini
